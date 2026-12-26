@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Калькулятор котельной: образец первого шага</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edef;--card:#fff;--ink:#16242c;--mute:#5d6d76;--line:#d5dde1;--green:#137a47;--gas:#e7b400;--hot:#d5402f;--cold:#2568c9;--dhw:#0f9d8a;--oil:#7a5636}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.4 "Golos Text",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding:18px 28px 12px}
+h1{font-size:22px;font-weight:700}
+header span{color:var(--mute);font-size:13px}
+main{display:grid;grid-template-columns:minmax(340px,430px) 1fr;gap:16px;padding:0 28px 28px;align-items:start}
+form,.view{background:var(--card);border-radius:14px}
+form{padding:6px 20px 16px}
+fieldset{border:0;padding:14px 0 4px;border-bottom:1px solid var(--line)}
+fieldset:last-of-type{border:0}
+legend{float:left;width:100%;font-weight:700;font-size:16px;margin-bottom:8px}
+legend+*{clear:both}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.row>label,.row>span{flex:1;color:var(--ink)}
+input[type=number],select{font:inherit;color:inherit;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;width:172px}
+input[type=range]{width:100%;accent-color:var(--green);height:28px}
+input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.seg{display:flex;background:var(--bg);border-radius:9px;padding:3px;gap:2px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:block;padding:6px 14px;border-radius:7px;cursor:pointer;font-size:14px}
+.seg input:checked+label{background:#fff;color:var(--green);font-weight:600;box-shadow:0 1px 3px #0002}
+.seg input:focus-visible+label{outline:2px solid var(--green)}
+.seg.col{width:100%}.seg.col span{flex:1;text-align:center}
+.view{position:sticky;top:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto;background:#f6f8f9}
+svg text{font-family:"Golos Text",system-ui,sans-serif;font-size:13px;fill:var(--ink);font-weight:500}
+svg .t{transition:opacity .35s}
+svg .off{opacity:0;pointer-events:none}
+.pipe{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+.flow{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:2 12;stroke-linecap:round;animation:f 1.1s linear infinite}
+@keyframes f{to{stroke-dashoffset:-28}}
+.sum{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px}
+.sum b{font-weight:600;background:var(--bg);border-radius:20px;padding:5px 12px;font-size:13px}
+@media(max-width:860px){
+ header{padding:14px 14px 8px}
+ main{grid-template-columns:1fr;padding:0 10px 20px}
+ .view{order:-1;top:0;z-index:2;border-radius:0 0 14px 14px;box-shadow:0 6px 14px #0001}
+ .sum{display:none}
+ input[type=number],select{width:150px}
+}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>Расчёт стоимости котельной</h1><span>Образец первого шага из трёх. Картинка меняется от полей; расчёта здесь нет.</span></header>
+<main>
+<form id="f" onsubmit="return false">
+ <fieldset><legend>Объект</legend>
+  <div class="row"><label for="p">Тепловая мощность, кВт</label><input type="number" id="p" value="800" min="50" max="6000" step="50"></div>
+  <input type="range" id="pr" min="50" max="6000" step="50" value="800" aria-label="Тепловая мощность">
+  <div class="row"><label for="type">Тип котельной</label><select id="type"><option value="sep">Отдельностоящая</option><option value="att">Пристроенная</option><option value="roof">Крышная</option></select></div>
+  <div class="row"><label for="use">Назначение объекта</label><select id="use"><option>Жилые здания</option><option>Общественные здания</option><option>Производство</option></select></div>
+  <div class="row"><label for="cat">Категория теплоснабжения</label><select id="cat"><option>1</option><option selected>2</option></select></div>
+  <div class="row"><label for="fire">Степень огнестойкости</label><select id="fire"><option>II</option><option>III</option><option selected>IV</option></select></div>
+  <div class="row"><label for="seis">Сейсмостойкость</label><select id="seis"><option>до 7 баллов</option><option>8 баллов</option><option>9 баллов</option></select></div>
+ </fieldset>
+ <fieldset><legend>Контуры и вода</legend>
+  <div class="row"><span>Независимый котловой контур</span><div class="seg" data-n="ind"></div></div>
+  <div class="row"><span>Разделение контуров</span></div>
+  <div class="seg col"><span><input type="radio" name="sepk" id="s1" value="hx" checked><label for="s1">Теплообменник</label></span><span><input type="radio" name="sepk" id="s2" value="hs"><label for="s2">Гидроразделитель</label></span></div>
+  <div class="row"><span>Погодозависимое регулирование</span><div class="seg" data-n="weather"></div></div>
+  <div class="row"><label for="t1">График, °С (подача / обратка)</label><span style="flex:0;display:flex;gap:6px"><input type="number" id="t1" value="95" style="width:83px" aria-label="Подача"><input type="number" id="t2" value="70" style="width:83px" aria-label="Обратка"></span></div>
+  <div class="row"><label for="dhw">Мощность ГВС, кВт</label><input type="number" id="dhw" value="150" min="0" step="10"></div>
+  <div class="row"><span>Теплосчётчик</span><div class="seg" data-n="heat"></div></div>
+ </fieldset>
+ <fieldset><legend>Топливо</legend>
+  <div class="row"><span>Газовая часть</span><div class="seg" data-n="gas"></div></div>
+  <div class="row g"><label for="pres">Давление газа на входе, МПа</label><input type="number" id="pres" value="0.3" step="0.05" min="0"></div>
+  <div class="row g"><span>ГРУ в котельной</span><div class="seg" data-n="gru"></div></div>
+  <div class="row g"><span>Коммерческий учёт газа</span><div class="seg" data-n="meter"></div></div>
+  <div class="row g"><span>Учёт газа по каждому котлу</span><div class="seg" data-n="each"></div></div>
+  <div class="row"><span>Дизельное топливо</span><div class="seg" data-n="diesel"></div></div>
+ </fieldset>
+</form>
+<section class="view" aria-label="Схема котельной">
+ <svg id="s" viewBox="0 0 720 470" role="img" aria-label="Котельная по введённым параметрам"></svg>
+ <div class="sum" id="sum"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const yes={ind:1,weather:1,heat:1,gas:1,gru:1,meter:1,each:0,diesel:0};
+document.querySelectorAll('.seg[data-n]').forEach(d=>{const n=d.dataset.n;d.innerHTML=['есть','нет'].map((t,i)=>`<span><input type="radio" name="${n}" id="${n}${i}" value="${1-i}" ${yes[n]==1-i?'checked':''}><label for="${n}${i}">${t}</label></span>`).join('')});
+const on=n=>+document.querySelector(`[name=${n}]:checked`).value;
+const pipe=(d,c,flow=1)=>`<path class="pipe" d="${d}" stroke="var(--${c})"/>${flow?`<path class="flow" d="${d}"/>`:''}`;
+const txt=(x,y,s,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const meter=(x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#16242c" stroke-width="2"/><path d="M${x} ${y}l5 -5" stroke="#16242c" stroke-width="2"/>`;
+function draw(){
+ const p=Math.min(6000,Math.max(50,+$('p').value||50)), dhw=+$('dhw').value||0, type=$('type').value;
+ const n=p<=200?1:p<=1500?2:p<=3500?3:4;
+ const h=Math.round(96+Math.min(1,p/6000)*54), w=58, base=360, x0=138, step=76;
+ const gas=on('gas'), gru=gas&&on('gru'), hx=document.querySelector('[name=sepk]:checked').value==='hx';
+ let o='';
+ // здание
+ const floor=type==='roof'?'<rect x="40" y="392" width="640" height="78" fill="#c5ced3"/>'+Array.from({length:11},(_,i)=>`<rect x="${62+i*56}" y="410" width="30" height="34" fill="#f6f8f9"/>`).join(''):'<rect x="0" y="392" width="720" height="78" fill="#d9dfe2"/>';
+ o+=floor+'<path d="M96 392V104L360 46L624 104V392" fill="#fff" stroke="#9aabb3" stroke-width="3"/><path d="M80 392H640" stroke="#16242c" stroke-width="3"/>';
+ if(type==='att') o+='<rect x="624" y="150" width="96" height="242" fill="#c5ced3"/>'+[0,1,2].map(i=>`<rect x="648" y="${176+i*70}" width="44" height="38" fill="#f6f8f9"/>`).join('');
+ // котлы
+ const last=x0+(n-1)*step+w;
+ for(let i=0;i<n;i++){const x=x0+i*step,y=base-h;
+  o+=`<path d="M${x+w/2} ${y}V${62-0}" stroke="#8c9aa1" stroke-width="9" fill="none"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#2f424d"/><rect x="${x+12}" y="${y+14}" width="${w-24}" height="18" rx="4" fill="#bfe8cf"/><circle cx="${x+w/2}" cy="${y+h-30}" r="14" fill="#16242c"/><circle cx="${x+w/2}" cy="${y+h-30}" r="7" fill="${gas?'var(--gas)':on('diesel')?'#ef7d2d':'#56666e'}"/><path d="M${x+10} ${base}v32M${x+w-10} ${base}v32" stroke="#2f424d" stroke-width="7"/>`;}
+ // подача и обратка
+ const sx=470;
+ o+=pipe(`M${x0+16} ${base-h}V190H${sx}`,'hot')+pipe(`M${x0+42} ${base-h}V190`,'hot',0)+Array.from({length:n-1},(_,i)=>pipe(`M${x0+(i+1)*step+29} ${base-h}V190`,'hot',0)).join('')+pipe(`M${sx} 370H${last-10}V${base-6}`,'cold');
+ // разделение
+ if(hx){o+=`<rect x="${sx}" y="178" width="38" height="204" rx="4" fill="#dfe6e9" stroke="#16242c" stroke-width="2"/>`+Array.from({length:12},(_,i)=>`<path d="M${sx+7} ${192+i*15}l24 9" stroke="#5d6d76" stroke-width="2"/>`).join('')+txt(sx+19,170,'теплообменник')}
+ else{o+=`<rect x="${sx+4}" y="172" width="30" height="214" rx="15" fill="#aebbc1" stroke="#16242c" stroke-width="2"/>`+txt(sx+19,164,'гидроразделитель')}
+ // в сеть
+ o+=pipe(`M${sx+38} 210H706`,'hot')+pipe(`M706 340H${sx+38}`,'cold')+txt(706,198,`${+$('t1').value||0} °С`,'end')+txt(706,362,`${+$('t2').value||0} °С`,'end');
+ if(on('ind')) o+=`<circle cx="${last+24}" cy="370" r="13" fill="#fff" stroke="#16242c" stroke-width="2"/><path d="M${last+31} 370l-11 -7v14z" fill="#16242c"/>`+txt(last+24,348,'насос');
+ if(on('heat')) o+=meter(560,340)+txt(560,318,'тепло');
+ // ГВС
+ if(dhw>0){const r=Math.min(70,28+dhw/12);o+=pipe(`M590 210V${296-r}`,'hot')+`<rect x="568" y="${296-r}" width="50" height="${r+10}" rx="18" fill="var(--dhw)"/>`+pipe('M618 280H706','dhw')+txt(704,270,'ГВС','end')}
+ // погода
+ if(on('weather')) o+=`<path d="M624 130h34" stroke="#16242c" stroke-width="2"/><rect x="658" y="112" width="14" height="36" rx="7" fill="#fff" stroke="#16242c" stroke-width="2"/><circle cx="665" cy="139" r="4" fill="var(--hot)"/>`+txt(665,100,'датчик');
+ // газ
+ if(gas){o+=pipe(`M0 ${base+18}H${last-29}`,'gas')+Array.from({length:n},(_,i)=>pipe(`M${x0+i*step+29} ${base+18}V${base-16}`,'gas',0)+(on('each')?meter(x0+i*step+29,base+6):'')).join('');
+  if(on('meter')) o+=meter(106,base+18);
+  if(gru) o+=`<rect x="22" y="${base-2}" width="54" height="40" rx="6" fill="var(--gas)" stroke="#16242c" stroke-width="2"/>`+txt(49,base+23,'ГРУ');
+  o+=txt(6,base+58,`газ ${+$('pres').value||0} МПа`,'start')}
+ // дизель
+ if(on('diesel')){o+=pipe(`M180 440H112V${base-40}H${x0}`,'oil')+'<rect x="180" y="414" width="150" height="48" rx="24" fill="#8b99a0" stroke="#16242c" stroke-width="2"/>'+txt(255,443,'дизель')}
+ o+=txt(360,82,{sep:'отдельностоящая',att:'пристроенная',roof:'крышная'}[type]);
+ $('s').innerHTML=o;
+ const word=n===1?'котёл':'котла';
+ $('sum').innerHTML=[`${n} ${word} по ${Math.round(p/n)} кВт`,dhw?`ГВС ${dhw} кВт`:'без ГВС',gas?'газ':'без газа',on('diesel')?'дизель':''].filter(Boolean).map(s=>`<b>${s}</b>`).join('');
+ document.querySelectorAll('.g').forEach(r=>r.style.display=gas?'':'none');
+}
+$('pr').oninput=()=>{$('p').value=$('pr').value;draw()};
+$('f').addEventListener('input',e=>{if(e.target.id==='p')$('pr').value=$('p').value;draw()});
+draw();
+</script>
+</body>
+</html>
